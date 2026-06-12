@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-// Display/UI: a characterful grotesque. Data/labels: a precise monospace.
-const display = Bricolage_Grotesque({
+// Display/UI and data/labels are a matched pair: Geist Sans + Geist Mono read
+// crisply at small sizes and share metrics, for a clean precision-tool feel.
+const display = Geist({
   variable: "--font-display",
   subsets: ["latin"],
   display: "swap",
