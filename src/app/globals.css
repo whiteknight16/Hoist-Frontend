@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Hoist — design tokens
+   A dark, precision-tool aesthetic: near-black canvas, a single violet accent,
+   monospace for "data" (URLs, sizes, codecs) and a grotesque for human text.
+--------------------------------------------------------------------------- */
+:root {
+  --background: #09090b; /* zinc-950 */
+  --foreground: #f4f4f5; /* zinc-100 */
+  --accent: #8b5cf6; /* violet-500 */
+  --accent-bright: #a78bfa; /* violet-400 */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-accent-bright: var(--accent-bright);
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, "SF Mono", monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Cohesive violet focus ring across all interactive elements. */
+  :focus-visible {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 40%, transparent);
+    color: #fff;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Atmosphere — a fixed violet glow + fine film grain behind everything.
+--------------------------------------------------------------------------- */
+.pv-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      60rem 40rem at 50% -8rem,
+      color-mix(in oklab, var(--accent) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40rem 30rem at 85% 110%,
+      color-mix(in oklab, var(--accent) 10%, transparent),
+      transparent 70%
+    );
+}
+
+.pv-grain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------------------------
+   Motion
+--------------------------------------------------------------------------- */
+@keyframes pv-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pv-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes pv-pop {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Staggered entrance — pair with inline animation-delay. */
+.pv-rise {
+  animation: pv-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pv-pop {
+  animation: pv-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Skeleton shimmer band. */
+.pv-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+.pv-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--foreground) 7%, transparent),
+    transparent
+  );
+  animation: pv-shimmer 1.5s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-rise,
+  .pv-pop,
+  .pv-skeleton::after {
+    animation: none;
+  }
+  .pv-rise {
+    opacity: 1;
+  }
+}
